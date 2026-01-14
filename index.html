@@ -2,26 +2,65 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Test Frontend</title>
+  <title>Frontend → Backend Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 40px;
+    }
+    button {
+      margin-right: 10px;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+    #result {
+      margin-top: 20px;
+      font-size: 18px;
+    }
+  </style>
 </head>
 <body>
 
   <h2>Frontend → Backend Connection</h2>
 
   <button onclick="callBackend()">Call Backend</button>
+  <button onclick="createUser()">Create User</button>
 
   <p id="result">No response yet</p>
 
   <script>
+    const BACKEND_URL = "http://localhost:5000";
+
+    // GET request
     function callBackend() {
-      fetch("http://localhost:5000/")
-        .then(res => res.text())
+      fetch(`${BACKEND_URL}/`)
+        .then(response => response.json())
         .then(data => {
-          document.getElementById("result").innerText = data;
+          document.getElementById("result").innerText = data.message;
         })
-        .catch(err => {
+        .catch(error => {
           document.getElementById("result").innerText = "Error calling backend";
-          console.error(err);
+          console.error(error);
+        });
+    }
+
+    // POST request
+    function createUser() {
+      fetch(`${BACKEND_URL}/users`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name: "Rajat" }),
+      })
+        .then(response => response.json())
+        .then(data => {
+          document.getElementById("result").innerText =
+            "User created: " + data.user.name + " (ID: " + data.user.id + ")";
+        })
+        .catch(error => {
+          document.getElementById("result").innerText = "Error creating user";
+          console.error(error);
         });
     }
   </script>
